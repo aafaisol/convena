@@ -28,7 +28,7 @@ export type ManagedPayout = {
 
 export const TOTAL_PAYOUTS = 486;
 /** What Convena keeps from each payout, as shown in the table header. */
-export const PAYOUT_FEE_RATE = 0.075;
+export const PAYOUT_FEE_RATE = 0.01;
 const PENDING_COUNT = 12;
 const PROCESSING_COUNT = 6;
 /** The Pending Payouts card: the 12 pending requests add up to exactly this. */

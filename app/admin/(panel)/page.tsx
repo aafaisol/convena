@@ -1,22 +1,17 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { AdminPayouts } from "@/components/admin/admin-payouts";
-import { getAdminPayouts } from "@/lib/admin-queries";
+import { AdminDashboard } from "@/components/admin/admin-dashboard";
+import { getAdminDashboard } from "@/lib/admin-queries";
 
-export const metadata: Metadata = { title: "Payouts | Convena admin" };
-
-async function PayoutsContent({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
-  const [{ q }, { payouts, today, pendingBanks, feeRate }] = await Promise.all([searchParams, getAdminPayouts()]);
-  const initialQuery = (typeof q === "string" ? q : "").slice(0, 100);
-  // `key` resets the list when the top-bar search sends a new query.
-  return <AdminPayouts key={initialQuery} initialQuery={initialQuery} payouts={payouts} today={today} pendingBanks={pendingBanks} feeRate={feeRate} />;
+async function Content() {
+  const data = await getAdminDashboard();
+  return <AdminDashboard data={data} />;
 }
 
-export default function AdminPayoutsPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
+export default function AdminDashboardPage() {
   return (
     <Suspense fallback={null}>
-      <PayoutsContent searchParams={searchParams} />
+      <Content />
     </Suspense>
   );
 }
