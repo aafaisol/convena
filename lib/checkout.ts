@@ -27,7 +27,7 @@ export type CheckoutEvent = {
   closed: string | null;
   tickets: CheckoutTicket[];
   methods: { card: boolean; bank_transfer: boolean; ussd: boolean };
-  paystackReady: boolean;
+  paymentsReady: boolean;
 };
 
 const MIN_ORDER_FLOOR = 1;
@@ -112,7 +112,7 @@ export async function loadCheckoutEvent(slug: string): Promise<CheckoutEvent | n
     closed: ended ? "This event has ended, so tickets can't be bought any more." : tickets.length === 0 ? "Tickets aren't on sale yet. Check back soon." : null,
     tickets,
     methods: { card: p.acceptCards !== false, bank_transfer: p.acceptBankTransfers !== false, ussd: p.acceptUssd !== false },
-    paystackReady: !!process.env.PAYSTACK_SECRET_KEY,
+    paymentsReady: !!process.env.FLUTTERWAVE_SECRET_KEY,
   };
 }
 

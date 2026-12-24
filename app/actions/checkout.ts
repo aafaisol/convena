@@ -6,7 +6,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { loadCheckoutEvent, commissionRate } from "@/lib/checkout";
 import { normalisePhone } from "@/lib/phone";
 import { orderUrl } from "@/lib/order-token";
-import { initializeTransaction, type PaystackChannel } from "@/lib/paystack";
+import { initializePayment } from "@/lib/flutterwave";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendOrderTicketsEmail } from "@/lib/ticket-email";
 
@@ -41,7 +41,7 @@ export async function startCheckout(raw: unknown): Promise<CheckoutResult> {
 
   const free = ticket.price === 0;
   if (!free) {
-    if (!event.paystackReady) return { ok: false, error: "Online payments aren't switched on yet. Please try again later." };
+    if (!event.paymentsReady) return { ok: false, error: "Online payments aren't switched on yet. Please try again later." };
     if (!event.methods[v.method]) return { ok: false, error: "That payment method isn't available. Choose another one." };
   }
 
@@ -79,17 +79,20 @@ export async function startCheckout(raw: unknown): Promise<CheckoutResult> {
   }
 
   const site = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
-  const init = await initializeTransaction({
+  const init = await initializePayment({
     reference: order.reference,
     amountKobo: Number(order.total_kobo),
     email: v.email,
-    callbackUrl: `${site}/checkout/verify`,
-    channels: [v.method as PaystackChannel],
-    metadata: { event: event.title, ticket: ticket.name, quantity: v.quantity, buyer: v.name, phone },
+    name: v.name,
+    phone,
+    redirectUrl: `${site}/checkout/verify`,
+    channel: v.method,
+    title: event.title,
+    meta: { ticket: ticket.name, quantity: v.quantity },
   });
-  if (!init.ok || !init.data?.authorization_url) {
+  if (!init.ok || !init.data?.link) {
     await db.from("orders").update({ status: "failed" }).eq("id", order.order_id).eq("status", "pending");
     return { ok: false, error: init.message ?? "We couldn't open the payment page. Please try again." };
   }
-  return { ok: true, redirect: init.data.authorization_url };
+  return { ok: true, redirect: init.data.link };
 }

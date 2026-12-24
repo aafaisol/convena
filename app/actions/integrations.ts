@@ -13,7 +13,7 @@ export async function connectIntegration(id: unknown): Promise<IntegrationResult
   // 1. Get the signed-in organizer from Supabase Auth.
   // 2. Start the provider's OAuth flow (or, for Webhook, ask for the endpoint URL and create a signing secret).
   // 3. Store the tokens encrypted, server-side only, and save an organization_integrations row after the provider redirects back.
-  // 4. Payments: Convena takes payments through Paystack, so decide what a card-payments integration like Stripe should do.
+  // 4. Payments: Convena takes payments through Flutterwave, so decide what a card-payments integration like Stripe should do.
   // Right now nothing is connected, the page only pretends.
   return { ok: true };
 }

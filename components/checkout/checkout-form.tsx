@@ -19,7 +19,7 @@ export type CheckoutFormEvent = {
   place: string;
   tickets: { id: string; name: string; description: string | null; price: number; min: number; max: number; blocked: string | null }[];
   methods: { card: boolean; bank_transfer: boolean; ussd: boolean };
-  paystackReady: boolean;
+  paymentsReady: boolean;
 };
 
 type Method = "card" | "bank_transfer" | "ussd";
@@ -117,7 +117,7 @@ export function CheckoutForm({ event, initialTicketId, initialName, initialEmail
   }
 
   const busy = pending || redirecting;
-  const canPay = !!ticket && (free || (event.paystackReady && available.length > 0));
+  const canPay = !!ticket && (free || (event.paymentsReady && available.length > 0));
   const payLabel = free ? "Get free ticket" : `Pay ${formatNaira(subtotal)}`;
 
   return (
@@ -245,14 +245,14 @@ export function CheckoutForm({ event, initialTicketId, initialName, initialEmail
           </fieldset>
         )}
 
-        {!free && !event.paystackReady && <p role="status" className="mt-4 rounded-xl bg-[#FFF4E5] px-4 py-3 text-sm text-[#7A4A00]">Online payments aren&rsquo;t switched on yet, so this ticket can&rsquo;t be bought right now.</p>}
+        {!free && !event.paymentsReady && <p role="status" className="mt-4 rounded-xl bg-[#FFF4E5] px-4 py-3 text-sm text-[#7A4A00]">Online payments aren&rsquo;t switched on yet, so this ticket can&rsquo;t be bought right now.</p>}
         {error && <p role="alert" className="mt-4 rounded-xl bg-[#FEECEC] px-4 py-3 text-sm font-medium text-[#B42318]">{error}</p>}
 
         <button type="submit" disabled={busy || !canPay} className="mt-5 inline-flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#5A0FA0] to-[#7B1FD0] text-lg font-extrabold text-white shadow-[0_12px_28px_-12px_rgba(90,15,160,0.7)] outline-none transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-[#6D28F2] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55">
           {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Lock className="size-5" aria-hidden />}
           {redirecting ? (free ? "Opening your ticket…" : "Taking you to payment…") : pending ? "Please wait…" : payLabel}
         </button>
-        <p className="mt-3 text-center text-xs text-[#5B5B70]">{free ? "No payment needed." : "Payments are processed securely by Paystack."} Your tickets are held for 30 minutes while you pay.</p>
+        <p className="mt-3 text-center text-xs text-[#5B5B70]">{free ? "No payment needed." : "Payments are processed securely by Flutterwave."} Your tickets are held for 30 minutes while you pay.</p>
       </aside>
     </form>
   );

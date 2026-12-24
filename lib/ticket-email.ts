@@ -13,7 +13,7 @@ export type TicketEmailResult = { status: "sent" | "skipped" | "already_sent" | 
 
 /**
  * Emails the buyer their tickets (one QR code per ticket). Safe to call from several places:
- * the first caller claims the send by stamping orders.tickets_emailed_at, so the Paystack redirect and the webhook can't both send.
+ * the first caller claims the send by stamping orders.tickets_emailed_at, so the payment redirect and the webhook can't both send.
  * `resend` skips that claim but is held back for 2 minutes after the last send.
  */
 export async function sendOrderTicketsEmail(orderId: string, opts: { resend?: boolean } = {}): Promise<TicketEmailResult> {
