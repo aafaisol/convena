@@ -227,7 +227,7 @@ export async function getAdminDashboard(): Promise<AdminDashboardData> {
   const supabase = await createClient();
   const [{ data: evs }, { data: ords }, { data: profs }] = await Promise.all([
     supabase.from("events").select("id, slug, title, status, starts_at, timezone, city, is_online, created_at, categories(name)").neq("status", "draft").order("created_at", { ascending: false }).limit(LIMIT),
-    supabase.from("orders").select("id, reference, event_id, buyer_name, status, subtotal_kobo, created_at, order_items(quantity)").order("created_at", { ascending: false }).limit(LIMIT),
+    supabase.from("orders").select("id, reference, event_id, buyer_name, status, subtotal_kobo, fee_kobo, created_at, order_items(quantity)").order("created_at", { ascending: false }).limit(LIMIT),
     supabase.from("profiles").select("created_at").limit(LIMIT * 4),
   ]);
   const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
@@ -250,11 +250,13 @@ export async function getAdminDashboard(): Promise<AdminDashboardData> {
     const usC = count(profs ?? [], inCur), usP = count(profs ?? [], inPrev);
     const tkC = sum(inCur, qty), tkP = sum(inPrev, qty);
     const rvC = sum(inCur, (o) => Number(o.subtotal_kobo) / 100), rvP = sum(inPrev, (o) => Number(o.subtotal_kobo) / 100);
+    const feC = sum(inCur, (o) => Number(o.fee_kobo ?? 0) / 100), feP = sum(inPrev, (o) => Number(o.fee_kobo ?? 0) / 100);
     stats[key] = [
       { key: "events", label: "New Events", value: evC, delta: pctChange(evC, evP) },
       { key: "users", label: "New Users", value: usC, delta: pctChange(usC, usP) },
       { key: "tickets", label: "Tickets Sold", value: tkC, delta: pctChange(tkC, tkP) },
       { key: "revenue", label: "Ticket Revenue", value: rvC, currency: true, delta: pctChange(rvC, rvP) },
+      { key: "fees", label: "Platform Fees", value: feC, currency: true, delta: pctChange(feC, feP) },
     ];
     activity[key] = Array.from({ length: days }, (_, i) => {
       const n = lo + i;

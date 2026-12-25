@@ -10,7 +10,7 @@ export const ADMIN_RANGES: { value: AdminRangeKey; label: string; days: number }
   { value: "90", label: "Last 90 Days", days: 90 },
 ];
 
-export type AdminStatKey = "events" | "users" | "tickets" | "revenue";
+export type AdminStatKey = "events" | "users" | "tickets" | "revenue" | "fees";
 export type AdminStat = { key: AdminStatKey; label: string; value: number; currency?: boolean; delta: number | null };
 
 /** PLACEHOLDER totals for each range. `delta` is the % change against the previous period of the same length. */

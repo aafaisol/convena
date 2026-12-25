@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUp, CalendarDays, Check, Clock, Coins, MapPin, Sparkles, Ticket, TriangleAlert, Users, X } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, CalendarDays, Check, Clock, Coins, MapPin, Percent, Sparkles, Ticket, TriangleAlert, Users, X } from "lucide-react";
 
 import { ADMIN_RANGES, type AdminRangeKey, type AdminStatKey } from "@/lib/admin-data";
 import type { AdminDashboardData } from "@/lib/admin-queries-types";
@@ -13,14 +13,14 @@ import { cn } from "@/lib/utils";
 
 import { ActivityChart } from "./activity-chart";
 
-const STAT_ICON: Record<AdminStatKey, typeof Ticket> = { events: CalendarDays, users: Users, tickets: Ticket, revenue: Coins };
+const STAT_ICON: Record<AdminStatKey, typeof Ticket> = { events: CalendarDays, users: Users, tickets: Ticket, revenue: Coins, fees: Percent };
 
 const card = "rounded-2xl border border-[#EDE5FA] bg-white shadow-[0_8px_24px_-16px_rgba(62,10,120,0.25)]";
 
 function StatCards({ range, data }: { range: AdminRangeKey; data: AdminDashboardData }) {
   const label = ADMIN_RANGES.find((r) => r.value === range)!.label.replace("Last ", "");
   return (
-    <section aria-label="Platform summary" className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <section aria-label="Platform summary" className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-5 sm:[&>article:last-child]:col-span-2 xl:[&>article:last-child]:col-span-1">
       {data.stats[range].map((s) => {
         const Icon = STAT_ICON[s.key];
         const up = s.delta !== null && s.delta >= 0;

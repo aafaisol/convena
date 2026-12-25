@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ChevronRight, Clock, Download, Mail, MoreVertical, QrCode, ScanLine, Search, UserCheck, UserRound, Users, Camera, Undo2, X, type LucideIcon } from "lucide-react";
+import { Check, ChevronRight, Clock, Download, Mail, MoreVertical, QrCode, ScanLine, Search, UserCheck, UserRound, Users, Camera, Undo2, UsersRound, X, type LucideIcon } from "lucide-react";
 
 import { checkInTicket, checkInTickets, undoCheckIn } from "@/app/actions/checkin";
 import { downloadCsv } from "@/lib/csv";
@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { useDashboardData } from "./dashboard-data";
 
 import { Avatar } from "./avatar";
+import { DoorStaffDialog } from "./door-staff-dialog";
 import { EventSelect } from "./event-select";
 import { Pagination } from "./pagination";
 import { menuItemClass, PopoverMenu } from "./popover-menu";
@@ -61,6 +62,7 @@ export function CheckIns({ slug, onSlugChange, overrides, setOverrides }: { slug
   const [page, setPage] = useState(1);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [scanner, setScanner] = useState(false);
+  const [doorStaff, setDoorStaff] = useState(false);
   const [note, setNote] = useState("");
   const search = useRef<HTMLInputElement>(null);
   const logTop = useRef<HTMLElement>(null);
@@ -448,6 +450,22 @@ export function CheckIns({ slug, onSlugChange, overrides, setOverrides }: { slug
               <li>
                 <button
                   type="button"
+                  onClick={() => setDoorStaff(true)}
+                  className="flex w-full items-center gap-3 rounded-xl py-3 text-left outline-none hover:bg-[#FBF8FF] focus-visible:ring-2 focus-visible:ring-[#6D28F2]"
+                >
+                  <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#F1EAFE] text-[#6A12B8]">
+                    <UsersRound className="size-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold text-[#14122B]">Door Staff Access</span>
+                    <span className="block text-sm text-[#5B5B70]">Share a scanner link and PIN with helpers</span>
+                  </span>
+                  <ChevronRight className="size-5 shrink-0 text-[#14122B]" aria-hidden />
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
                   disabled={total === 0}
                   onClick={downloadList}
                   className="flex w-full items-center gap-3 rounded-xl py-3 text-left outline-none hover:bg-[#FBF8FF] focus-visible:ring-2 focus-visible:ring-[#6D28F2] disabled:cursor-not-allowed disabled:opacity-50"
@@ -468,6 +486,7 @@ export function CheckIns({ slug, onSlugChange, overrides, setOverrides }: { slug
       </div>
 
       <ScannerDialog open={scanner} onClose={() => setScanner(false)} onScan={scan} />
+      <DoorStaffDialog open={doorStaff} onClose={() => setDoorStaff(false)} slug={slug} eventTitle={event.title} />
     </>
   );
 }
