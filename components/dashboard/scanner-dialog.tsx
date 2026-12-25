@@ -5,13 +5,12 @@ import { Camera, CameraOff, CheckCircle2, Loader2, ScanLine, TriangleAlert, X, X
 
 import { cn } from "@/lib/utils";
 
+import { useQrScanner } from "./use-qr-scanner";
+
 export type ScanResult = { tone: "ok" | "warn" | "error"; text: string; title?: string };
 export type ScanMethod = "qr" | "manual";
 
-type Detector = { detect: (src: CanvasImageSource) => Promise<{ rawValue: string }[]> };
-type DetectorCtor = new (opts: { formats: string[] }) => Detector;
-
-function beep(tone: ScanResult["tone"]) {
+export function beep(tone: ScanResult["tone"]) {
   try {
     const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const ctx = new Ctx();
@@ -35,23 +34,15 @@ function beep(tone: ScanResult["tone"]) {
 export function ScannerDialog({ open, onClose, onScan }: { open: boolean; onClose: () => void; onScan: (code: string, method: ScanMethod) => Promise<ScanResult> }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const stream = useRef<MediaStream | null>(null);
-  const timer = useRef<number | null>(null);
-  const busy = useRef(false);
-  const last = useRef<{ code: string; at: number }>({ code: "", at: 0 });
   const onScanRef = useRef(onScan);
   onScanRef.current = onScan;
 
   const [code, setCode] = useState("");
   const [result, setResult] = useState<ScanResult | null>(null);
-  const [cam, setCam] = useState<"idle" | "starting" | "on" | "error">("idle");
-  const [camError, setCamError] = useState("");
   const [checking, setChecking] = useState(false);
 
   const handle = useCallback(async (value: string, method: ScanMethod) => {
-    busy.current = true;
+    scanner.busy.current = true;
     setChecking(true);
     let r: ScanResult;
     try {
@@ -64,89 +55,12 @@ export function ScannerDialog({ open, onClose, onScan }: { open: boolean; onClos
     beep(r.tone);
     if (navigator.vibrate) navigator.vibrate(r.tone === "ok" ? 80 : [120, 60, 120]);
     // Hold the result on screen for a moment before the next ticket can be read.
-    window.setTimeout(() => (busy.current = false), 1400);
+    scanner.hold();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const stopCamera = useCallback(() => {
-    if (timer.current) window.clearTimeout(timer.current);
-    timer.current = null;
-    stream.current?.getTracks().forEach((t) => t.stop());
-    stream.current = null;
-    if (video.current) video.current.srcObject = null;
-    setCam("idle");
-  }, []);
-
-  const startCamera = useCallback(async () => {
-    setCamError("");
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setCam("error");
-      setCamError("This browser can't open the camera here. Camera scanning needs a secure (https) page. You can still type the ticket code below.");
-      return;
-    }
-    setCam("starting");
-    try {
-      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false });
-      stream.current = s;
-      const v = video.current;
-      if (!v) {
-        s.getTracks().forEach((t) => t.stop());
-        return;
-      }
-      v.srcObject = s;
-      await v.play();
-      setCam("on");
-
-      const BD = (window as unknown as { BarcodeDetector?: DetectorCtor }).BarcodeDetector;
-      const detector = BD ? new BD({ formats: ["qr_code"] }) : null;
-      const jsQR = detector ? null : (await import("jsqr")).default;
-
-      const tick = async () => {
-        const vid = video.current;
-        const cv = canvas.current;
-        if (!vid || !cv || !stream.current) return;
-        if (!busy.current && vid.readyState >= 2 && vid.videoWidth > 0) {
-          let value: string | null = null;
-          try {
-            if (detector) {
-              value = (await detector.detect(vid))[0]?.rawValue ?? null;
-            } else if (jsQR) {
-              const scale = Math.min(1, 640 / vid.videoWidth);
-              cv.width = Math.round(vid.videoWidth * scale);
-              cv.height = Math.round(vid.videoHeight * scale);
-              const ctx = cv.getContext("2d", { willReadFrequently: true });
-              if (ctx) {
-                ctx.drawImage(vid, 0, 0, cv.width, cv.height);
-                const img = ctx.getImageData(0, 0, cv.width, cv.height);
-                value = jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" })?.data ?? null;
-              }
-            }
-          } catch {
-            /* a bad frame is skipped */
-          }
-          const now = Date.now();
-          if (value) {
-            // Holding the same ticket in front of the camera counts once. It counts again only after the camera has lost it for a moment.
-            const again = value === last.current.code && now - last.current.at < 2500;
-            last.current = { code: value, at: now };
-            if (!again) void handle(value, "qr");
-          }
-        }
-        timer.current = window.setTimeout(tick, 140);
-      };
-      void tick();
-    } catch (e) {
-      stopCamera();
-      setCam("error");
-      const name = e instanceof DOMException ? e.name : "";
-      setCamError(
-        name === "NotAllowedError"
-          ? "Camera access was blocked. Allow the camera for this site in your browser settings, then tap Try again."
-          : name === "NotFoundError"
-            ? "No camera was found on this device. You can still type the ticket code below."
-            : "We couldn't start the camera. You can still type the ticket code below.",
-      );
-    }
-  }, [handle, stopCamera]);
+  const scanner = useQrScanner((value) => handle(value, "qr"));
+  const { video, canvas, cam, camError, start: startCamera, stop: stopCamera } = scanner;
 
   useEffect(() => {
     const d = dialog.current;
@@ -154,16 +68,13 @@ export function ScannerDialog({ open, onClose, onScan }: { open: boolean; onClos
     if (open && !d.open) {
       setCode("");
       setResult(null);
-      busy.current = false;
-      last.current = { code: "", at: 0 };
+      scanner.reset();
       d.showModal();
       void startCamera();
     }
     if (!open && d.open) d.close();
     if (!open) stopCamera();
   }, [open, startCamera, stopCamera]);
-
-  useEffect(() => stopCamera, [stopCamera]);
 
   async function submit() {
     const value = code.trim();

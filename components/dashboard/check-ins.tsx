@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, ChevronRight, Clock, Download, Mail, MoreVertical, QrCode, ScanLine, Search, UserCheck, UserRound, Users, Camera, Undo2, UsersRound, X, type LucideIcon } from "lucide-react";
 
-import { checkInTicket, checkInTickets, undoCheckIn } from "@/app/actions/checkin";
+import { checkInTickets, undoCheckIn } from "@/app/actions/checkin";
 import { downloadCsv } from "@/lib/csv";
 import type { CheckInAttendee } from "@/lib/checkin-data";
 import { formatClock } from "@/lib/dashboard-data";
@@ -19,7 +20,6 @@ import { DoorStaffDialog } from "./door-staff-dialog";
 import { EventSelect } from "./event-select";
 import { Pagination } from "./pagination";
 import { menuItemClass, PopoverMenu } from "./popover-menu";
-import { ScannerDialog, type ScanMethod, type ScanResult } from "./scanner-dialog";
 import { selectWrap } from "./select-filter";
 
 const PAGE_SIZE = 8;
@@ -61,7 +61,6 @@ export function CheckIns({ slug, onSlugChange, overrides, setOverrides }: { slug
   const [status, setStatus] = useState("all");
   const [page, setPage] = useState(1);
   const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [scanner, setScanner] = useState(false);
   const [doorStaff, setDoorStaff] = useState(false);
   const [note, setNote] = useState("");
   const search = useRef<HTMLInputElement>(null);
@@ -130,25 +129,6 @@ export function CheckIns({ slug, onSlugChange, overrides, setOverrides }: { slug
   function checkInOne(a: CheckInAttendee, on: boolean) {
     mark([a.id], on);
     setNote(on ? `${a.name} checked in.` : `Check-in undone for ${a.name}.`);
-  }
-
-  async function scan(code: string, method: ScanMethod): Promise<ScanResult> {
-    const r = await checkInTicket({ slug, code, method });
-    if (!r.ok) return { tone: "error", title: "Couldn't check", text: r.error };
-    const who = [r.name, r.ticketType].filter(Boolean).join(" · ");
-    if (r.outcome === "success") {
-      if (r.ticketId) setOverrides((o) => ({ ...o, [`${slug}:${r.ticketId}`]: lagosNow() }));
-      refresh();
-      return { tone: "ok", title: "Checked in", text: who || "Ticket accepted." };
-    }
-    refresh();
-    if (r.outcome === "duplicate") {
-      const t = r.checkedInAt ? new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" }).format(new Date(r.checkedInAt)) : "earlier";
-      return { tone: "warn", title: "Already checked in", text: `${who || "This ticket"} was scanned at ${t}.` };
-    }
-    if (r.outcome === "wrong_event") return { tone: "error", title: "Wrong event", text: `This ticket is for a different event, not ${event.title}.` };
-    if (r.outcome === "cancelled") return { tone: "error", title: "Ticket cancelled", text: `${who || "This ticket"} was cancelled or refunded.` };
-    return { tone: "error", title: "Ticket not found", text: `No ticket matches "${code}".` };
   }
 
   const pageIds = rows.map((a) => a.id);
@@ -414,13 +394,12 @@ export function CheckIns({ slug, onSlugChange, overrides, setOverrides }: { slug
               Scan Attendee Ticket
             </h2>
             <p className="mt-1.5 text-sm text-white/80">Scan the QR code on the attendee&rsquo;s ticket, or enter the ticket code.</p>
-            <button
-              type="button"
-              onClick={() => setScanner(true)}
+            <Link
+              href={`/dashboard/tickets/event/${slug}/check-in`}
               className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-white text-sm font-bold text-[#3E0A78] outline-none hover:bg-[#F1EAFE] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#3E0A78]"
             >
-              <Camera className="size-4" aria-hidden /> Open Scanner
-            </button>
+              <Camera className="size-4" aria-hidden /> Start Check-in
+            </Link>
           </section>
 
           <section aria-labelledby="opts-title" className="rounded-2xl border border-[#E4DAF6] bg-white p-5">
@@ -485,7 +464,6 @@ export function CheckIns({ slug, onSlugChange, overrides, setOverrides }: { slug
         </aside>
       </div>
 
-      <ScannerDialog open={scanner} onClose={() => setScanner(false)} onScan={scan} />
       <DoorStaffDialog open={doorStaff} onClose={() => setDoorStaff(false)} slug={slug} eventTitle={event.title} />
     </>
   );

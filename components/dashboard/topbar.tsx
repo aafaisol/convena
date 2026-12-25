@@ -33,7 +33,7 @@ export function Topbar({ onOpenMenu, menuOpen, user: organizer }: { onOpenMenu: 
     ? { title: "Edit Ticket Type", subtitle: "Change the price, quantity and other details of this ticket.", back: "/dashboard/tickets", backLabel: "Back to tickets" }
     : Object.entries(PAGE_TITLES).find(([key]) => pathname === key || pathname.startsWith(key + "/"))?.[1];
   // The per-event ticket page draws its own title, breadcrumb and buttons.
-  const ownHeader = /^\/dashboard\/tickets\/event\/[^/]+$/.test(pathname) || /^\/dashboard\/events\/(?!new$)[^/]+\/edit$/.test(pathname);
+  const ownHeader = /^\/dashboard\/tickets\/event\/[^/]+(\/check-in)?$/.test(pathname) || /^\/dashboard\/events\/(?!new$)[^/]+\/edit$/.test(pathname);
   const analytics = pathname === "/dashboard/analytics";
   const payoutsPage = pathname === "/dashboard/payouts";
   const creating = pathname === "/dashboard/events/new";
