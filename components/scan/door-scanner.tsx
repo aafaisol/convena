@@ -12,7 +12,7 @@ function toResult(r: PassScan, code?: string): ScanResult {
   if (!r.ok) return { tone: "error", title: "Couldn't check", text: r.error };
   const who = [r.name, r.ticketType].filter(Boolean).join(" · ");
   if (r.outcome === "success") return { tone: "ok", title: "Checked in", text: who || "Ticket accepted." };
-  if (r.outcome === "duplicate") return { tone: "warn", title: "Already checked in", text: `${who || "This ticket"} was scanned at ${stamp(r.checkedInAt)}.` };
+  if (r.outcome === "duplicate") return { tone: "warn", title: "Ticket Used", text: `${who || "This ticket"} was already checked in at ${stamp(r.checkedInAt)}. It can't be used again.` };
   if (r.outcome === "wrong_event") return { tone: "error", title: "Wrong event", text: "This ticket is for a different event." };
   if (r.outcome === "cancelled") return { tone: "error", title: "Ticket cancelled", text: `${who || "This ticket"} was cancelled or refunded.` };
   return { tone: "error", title: "Ticket not found", text: code ? `No ticket matches "${code}".` : "No ticket matches that code." };

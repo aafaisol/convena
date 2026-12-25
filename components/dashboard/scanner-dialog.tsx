@@ -90,7 +90,7 @@ export function ScannerDialog({ open, onClose, onScan }: { open: boolean; onClos
 
   const tones = {
     ok: { box: "bg-[#E4F7EE] text-[#0B7A3B]", Icon: CheckCircle2, title: "Checked in" },
-    warn: { box: "bg-[#FFF1D6] text-[#9A5B00]", Icon: TriangleAlert, title: "Already used" },
+    warn: { box: "bg-[#FFF1D6] text-[#9A5B00]", Icon: TriangleAlert, title: "Ticket Used" },
     error: { box: "bg-[#FFE3E1] text-[#B42318]", Icon: XCircle, title: "Not valid" },
   } as const;
 

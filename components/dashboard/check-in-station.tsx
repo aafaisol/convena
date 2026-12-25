@@ -25,7 +25,7 @@ const STATUS = {
 
 const tones = {
   ok: { box: "bg-[#E4F7EE] text-[#0B7A3B]", Icon: CheckCircle2, title: "Checked in" },
-  warn: { box: "bg-[#FFF1D6] text-[#9A5B00]", Icon: TriangleAlert, title: "Already used" },
+  warn: { box: "bg-[#FFF1D6] text-[#9A5B00]", Icon: TriangleAlert, title: "Ticket Used" },
   error: { box: "bg-[#FFE3E1] text-[#B42318]", Icon: XCircle, title: "Not valid" },
 } as const;
 
@@ -119,7 +119,7 @@ export function CheckInStation({ slug: initialSlug }: { slug: string }) {
             r = { tone: "ok", title: "Checked in", text: who || "Ticket accepted." };
           } else if (res.outcome === "duplicate") {
             const t = res.checkedInAt ? new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" }).format(new Date(res.checkedInAt)) : "earlier";
-            r = { tone: "warn", title: "Already checked in", text: `${who || "This ticket"} was scanned at ${t}.` };
+            r = { tone: "warn", title: "Ticket Used", text: `${who || "This ticket"} was already checked in at ${t}. It can't be used again.` };
           } else if (res.outcome === "wrong_event") r = { tone: "error", title: "Wrong event", text: `This ticket is for a different event, not ${event?.title ?? "this one"}.` };
           else if (res.outcome === "cancelled") r = { tone: "error", title: "Ticket cancelled", text: `${who || "This ticket"} was cancelled or refunded.` };
           else r = { tone: "error", title: "Ticket not found", text: `No ticket matches "${value}".` };
