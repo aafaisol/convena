@@ -5,7 +5,7 @@ import { CalendarCog, Megaphone, Plus, ScanLine } from "lucide-react";
 const ACTIONS = [
   { href: "/dashboard/events/new", label: "Create New Event", Icon: Plus, primary: true },
   { href: "/dashboard/events", label: "Manage Events", Icon: CalendarCog },
-  { href: "/dashboard/check-in", label: "Check In Attendees", Icon: ScanLine },
+  { href: "/dashboard/tickets?section=check-ins", label: "Check In Attendees", Icon: ScanLine },
   { href: "/dashboard/promote", label: "Promote an Event", Icon: Megaphone },
 ];
 

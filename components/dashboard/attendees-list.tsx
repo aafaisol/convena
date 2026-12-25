@@ -248,7 +248,7 @@ export function AttendeesList() {
           <Download className="size-4" aria-hidden /> Export
         </button>
         <Link
-          href="/dashboard/check-in"
+          href={`/dashboard/tickets/event/${slug}/check-in`}
           className="flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6D28F2] to-[#8B2BE0] px-5 text-sm font-bold text-white outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[#6D28F2] focus-visible:ring-offset-2"
         >
           <ScanLine className="size-5" aria-hidden /> Check In Attendee
