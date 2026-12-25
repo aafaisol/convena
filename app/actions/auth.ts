@@ -11,11 +11,12 @@ const BAD_LOGIN = "Incorrect email or password.";
 export async function logIn(input: unknown, next?: string | null): Promise<LoginResult> {
   const parsed = loginSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: "Enter a valid email address and password." };
-  const { role, email, password } = parsed.data;
+  const { email, password } = parsed.data;
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error || !data.user) {
+    console.error("[login] signInWithPassword failed:", { code: error?.code, message: error?.message });
     // An unconfirmed email is the one case worth naming, because the person can fix it.
     if (error?.code === "email_not_confirmed") {
       return { ok: false, message: "Confirm your email first. Sign up again to get a new code." };
@@ -23,28 +24,21 @@ export async function logIn(input: unknown, next?: string | null): Promise<Login
     return { ok: false, message: BAD_LOGIN };
   }
 
-  const { data: profile } = await supabase.from("profiles").select("role, status").eq("id", data.user.id).maybeSingle();
+  const { data: profile, error: profileError } = await supabase.from("profiles").select("role, status").eq("id", data.user.id).maybeSingle();
   if (!profile) {
+    console.error("[login] signed in but no profile row was readable:", { userId: data.user.id, error: profileError?.message });
     await supabase.auth.signOut();
-    return { ok: false, message: BAD_LOGIN };
+    return { ok: false, message: process.env.NODE_ENV === "production" ? BAD_LOGIN : `${BAD_LOGIN} (signed in, but no profile row could be read: ${profileError?.message ?? "no row"})` };
   }
   if (profile.status !== "active") {
     await supabase.auth.signOut();
     return { ok: false, message: "This account is suspended. Contact support." };
   }
-  // The tab must match the account, otherwise the same generic message as a wrong password.
-  const allowed = role === "organizer" ? profile.role === "organizer" : profile.role === "attendee";
-  if (!allowed) {
+  // Public sign-in is for organizers only. Attendees don't have accounts: their tickets come by email.
+  if (profile.role !== "organizer") {
     await supabase.auth.signOut();
-    return {
-      ok: false,
-      message:
-        profile.role === "organizer" || profile.role === "attendee"
-          ? `That account is ${profile.role === "organizer" ? "an organizer" : "an attendee"} account. Pick the other tab.`
-          : BAD_LOGIN,
-    };
+    return { ok: false, message: profile.role === "attendee" ? "Accounts are for event organizers. Attendees don't need one, your tickets are sent to your email." : BAD_LOGIN };
   }
 
-  const fallback = role === "organizer" ? "/dashboard" : "/";
-  return { ok: true, redirectTo: getSafeNext(next, fallback, role === "organizer" ? ["/dashboard"] : []) };
+  return { ok: true, redirectTo: getSafeNext(next, "/dashboard", ["/dashboard"]) };
 }

@@ -8,6 +8,7 @@ import {
   BarChart3,
   CalendarDays,
   LayoutDashboard,
+  Bell,
   Settings,
   ShoppingBag,
   Ticket,
@@ -16,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 
+import { UnreadDot } from "@/components/notifications/notification-bell";
 import { cn } from "@/lib/utils";
 
 // Sub-pages other than the overview don't exist yet; these links will 404 until they are built.
@@ -25,6 +27,7 @@ const NAV = [
   { href: "/dashboard/tickets", label: "Tickets", Icon: Ticket },
   { href: "/dashboard/orders", label: "Orders", Icon: ShoppingBag },
   { href: "/dashboard/attendees", label: "Attendees", Icon: Users },
+  { href: "/dashboard/notifications", label: "Notifications", Icon: Bell },
   { href: "/dashboard/analytics", label: "Analytics", Icon: BarChart3 },
   { href: "/dashboard/payouts", label: "Payouts", Icon: Wallet },
   { href: "/dashboard/settings", label: "Settings", Icon: Settings },
@@ -84,6 +87,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
                   >
                     <Icon className="size-[18px]" aria-hidden />
                     {label}
+                    {href.endsWith("/notifications") && <UnreadDot />}
                   </Link>
                 </li>
               );

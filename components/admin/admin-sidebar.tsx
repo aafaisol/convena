@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  Bell,
   CalendarCheck,
   CalendarDays,
   LayoutDashboard,
@@ -19,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 
+import { UnreadDot } from "@/components/notifications/notification-bell";
 import { cn } from "@/lib/utils";
 
 // Only the overview exists so far; the other admin links 404 until those pages are built.
@@ -30,6 +32,7 @@ const NAV = [
   { href: "/admin/tickets", label: "Tickets", Icon: Ticket },
   { href: "/admin/orders", label: "Orders", Icon: ShoppingCart },
   { href: "/admin/check-ins", label: "Check-ins", Icon: ScanLine },
+  { href: "/admin/notifications", label: "Notifications", Icon: Bell },
   { href: "/admin/payouts", label: "Payouts", Icon: Wallet },
   { href: "/admin/reports", label: "Reports", Icon: BarChart3 },
   { href: "/admin/settings", label: "Settings", Icon: Settings },
@@ -83,6 +86,7 @@ export function AdminSidebar({ open, onClose }: { open: boolean; onClose: () => 
                   >
                     <Icon className="size-[18px]" aria-hidden />
                     {label}
+                    {href.endsWith("/notifications") && <UnreadDot />}
                   </Link>
                 </li>
               );

@@ -3,11 +3,12 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, ChevronDown, LogOut, Menu, Search, Settings, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, Menu, Search, Settings, UserRound } from "lucide-react";
 
 import { signOut } from "@/app/actions/sign-out";
 import { Greeting } from "@/components/dashboard/greeting";
 import { menuItemClass, PopoverMenu } from "@/components/dashboard/popover-menu";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 
 // Pages other than the overview show a plain title instead of the greeting.
 const PAGE_TITLES: Record<string, { title: string; subtitle: string; /** null: no search box; the page puts its own controls in #admin-topbar-actions. */ search: string | null; searchAction?: string }> = {
@@ -16,6 +17,11 @@ const PAGE_TITLES: Record<string, { title: string; subtitle: string; /** null: n
     subtitle: "Configure and manage your Convena platform.",
     search: "Search settings…",
     searchAction: "/admin/settings",
+  },
+  "/admin/notifications": {
+    title: "Notifications",
+    subtitle: "Stay updated with new events to review, organizer signups, payout requests and ticket orders.",
+    search: null,
   },
   "/admin/reports": {
     title: "Reports",
@@ -137,14 +143,7 @@ export function AdminTopbar({ onOpenMenu, menuOpen, user: admin }: { onOpenMenu:
         </form>
       )}
 
-      <Link
-        href="/admin/notifications"
-        aria-label="Notifications (new activity)"
-        className="relative grid size-10 shrink-0 place-items-center rounded-xl border border-[#E4DAF6] bg-white text-[#14122B] outline-none hover:bg-[#F1EAFE] focus-visible:ring-2 focus-visible:ring-[#6D28F2]"
-      >
-        <Bell className="size-5" aria-hidden />
-        <span aria-hidden className="absolute right-2.5 top-2.5 size-2 rounded-full bg-[#F0524D] ring-2 ring-white" />
-      </Link>
+      <NotificationBell href="/admin/notifications" />
 
       <PopoverMenu
         label="Account menu"

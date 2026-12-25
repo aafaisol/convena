@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, Bell, ChevronDown, FileText, LogOut, Menu, Rocket, Search, Settings, UserRound } from "lucide-react";
+import { ArrowLeft, ChevronDown, FileText, LogOut, Menu, Rocket, Search, Settings, UserRound } from "lucide-react";
 
 import { signOut } from "@/app/actions/sign-out";
 
 import { AnalyticsFilterControls, RangeFilter } from "./analytics-filters";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Greeting } from "./greeting";
 import { menuItemClass, PopoverMenu } from "./popover-menu";
 
@@ -17,6 +18,7 @@ const PAGE_TITLES: Record<string, { title: string; subtitle: string; search?: st
   "/dashboard/settings": { title: "Settings", subtitle: "Manage your account, organization, payments, and platform preferences.", search: "Search settings…" },
   "/dashboard/payouts": { title: "Payouts", subtitle: "Manage your earnings, payouts, and withdrawal history." },
   "/dashboard/analytics": { title: "Analytics", subtitle: "Track your event performance, sales, and attendee insights." },
+  "/dashboard/notifications": { title: "Notifications", subtitle: "Stay updated with event activities, ticket orders, check-ins and more." },
   "/dashboard/attendees": { title: "Attendees", subtitle: "Manage your event attendees, check-ins, and attendance records." },
   "/dashboard/orders": { title: "Orders", subtitle: "Track and manage all ticket orders for your events." },
   "/dashboard/tickets": { title: "Tickets", subtitle: "Create and manage ticket types, pricing, and sales for your events." },
@@ -124,14 +126,7 @@ export function Topbar({ onOpenMenu, menuOpen, user: organizer }: { onOpenMenu: 
         </div>
       </form>
 
-      <Link
-        href="/dashboard/notifications"
-        aria-label="Notifications (new activity)"
-        className="relative grid size-10 shrink-0 place-items-center rounded-xl border border-[#E4DAF6] bg-white text-[#14122B] outline-none hover:bg-[#F1EAFE] focus-visible:ring-2 focus-visible:ring-[#6D28F2]"
-      >
-        <Bell className="size-5" aria-hidden />
-        <span aria-hidden className="absolute right-2.5 top-2.5 size-2 rounded-full bg-[#F0524D] ring-2 ring-white" />
-      </Link>
+      <NotificationBell href="/dashboard/notifications" />
 
       <PopoverMenu
         label="Account menu"

@@ -1,10 +1,6 @@
 import { z } from "zod";
 
-export const LOGIN_ROLES = ["organizer", "attendee"] as const;
-export type LoginRole = (typeof LOGIN_ROLES)[number];
-
 export const loginSchema = z.object({
-  role: z.enum(LOGIN_ROLES),
   email: z
     .string()
     .trim()
@@ -21,7 +17,7 @@ export const loginSchema = z.object({
 
 export type LoginErrors = Partial<Record<"email" | "password", string>>;
 
-export function validateLogin(values: { role: string; email: string; password: string }): LoginErrors {
+export function validateLogin(values: { email: string; password: string }): LoginErrors {
   const result = loginSchema.safeParse(values);
   if (result.success) return {};
   const errors: LoginErrors = {};

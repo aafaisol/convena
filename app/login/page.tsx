@@ -54,7 +54,7 @@ export default function LoginPage() {
           >
             Welcome Back
           </h1>
-          <p className="mt-3 text-lg text-[#4A4862]">Log in to your Convena account.</p>
+          <p className="mt-3 text-lg text-[#4A4862]">Log in to manage your events.</p>
         </header>
         <LoginForm />
       </AuthPanel>

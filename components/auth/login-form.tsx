@@ -1,20 +1,15 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, User, Users } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 
 import { logIn } from "@/app/actions/auth";
 import { Field, IconInput, inputClass } from "@/components/auth/form-field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { validateLogin, type LoginErrors, type LoginRole } from "@/lib/validation/login";
-
-const ROLES: { value: LoginRole; label: string; Icon: typeof User }[] = [
-  { value: "organizer", label: "Organizer", Icon: User },
-  { value: "attendee", label: "Attendee", Icon: Users },
-];
+import { validateLogin, type LoginErrors } from "@/lib/validation/login";
 
 function GoogleLogo() {
   return (
@@ -37,8 +32,6 @@ function AppleLogo() {
 
 export function LoginForm() {
   const router = useRouter();
-  const groupId = useId();
-  const [role, setRole] = useState<LoginRole>("organizer");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -62,13 +55,13 @@ export function LoginForm() {
     setFormError("");
     setNotice("");
 
-    const errs = validateLogin({ role, email, password });
+    const errs = validateLogin({ email, password });
     setErrors(errs);
     if (errs.email) return document.getElementById("login-email")?.focus();
     if (errs.password) return document.getElementById("login-password")?.focus();
 
     startTransition(async () => {
-      const result = await logIn({ role, email, password }, new URLSearchParams(window.location.search).get("next"));
+      const result = await logIn({ email, password }, new URLSearchParams(window.location.search).get("next"));
       if (!result.ok) {
         setFormError(result.message);
         return;
@@ -85,35 +78,6 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="mt-10">
-      {/* Role toggle */}
-      <fieldset className="mx-auto w-full max-w-md">
-        <legend className="sr-only">Log in as</legend>
-        <div className="grid grid-cols-2 gap-1 rounded-full border border-[#E4DAF6] bg-white p-1 shadow-[0_8px_22px_-16px_rgba(76,29,149,0.5)]">
-          {ROLES.map(({ value, label, Icon }) => (
-            <label
-              key={value}
-              className={cn(
-                "flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full text-base font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#6D28F2] has-[:focus-visible]:ring-offset-2",
-                role === value
-                  ? "bg-[#6A12B8] text-white shadow-[0_10px_22px_-12px_rgba(106,18,184,0.9)]"
-                  : "text-[#4A4862] hover:bg-[#F6F1FF]",
-              )}
-            >
-              <input
-                type="radio"
-                name={`${groupId}-role`}
-                value={value}
-                checked={role === value}
-                onChange={() => setRole(value)}
-                className="sr-only"
-              />
-              <Icon className="size-5" aria-hidden />
-              {label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
       <div className="mt-8 space-y-5">
         <Field id="login-email" label="Email Address" required error={errors.email}>
           <IconInput
